@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Web Translator</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; }
+    textarea { width: 100%; height: 120px; padding: 10px; margin-bottom: 10px; }
+    select, button { padding: 8px 12px; margin-right: 10px; }
+    #translationResult { margin-top: 20px; font-size: 1.2em; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Language Translator</h1>
+  <textarea id="inputText" placeholder="Type text to translate..."></textarea>
+  
+  <div>
+    <select id="targetLanguage">
+      <option value="es">Spanish</option>
+      <option value="fr">French</option>
+      <option value="de">German</option>
+      <option value="hi">Hindi</option>
+      <option value="zh-CN">Chinese (Simplified)</option>
+      <!-- Add more options as needed -->
+    </select>
+    <button id="translateBtn">Translate</button>
+  </div>
+
+  <h2>Translation:</h2>
+  <div id="translationResult">—</div>
+
+  <script>
+    async function translateText(text, targetLang) {
+      const url = \`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=\${targetLang}&dt=t&q=\${encodeURIComponent(text)}\`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        // Google returns arrays of sentences
+        return data[0].map(item => item[0]).join(' ');
+      } catch (err) {
+        console.error('Translation error:', err);
+        return 'Error during translation.';
+      }
+    }
+
+    document.getElementById('translateBtn').addEventListener('click', async () => {
+      const text = document.getElementById('inputText').value.trim();
+      const target = document.getElementById('targetLanguage').value;
+      const resultDiv = document.getElementById('translationResult');
+      if (!text) {
+        resultDiv.textContent = 'Please enter some text.';
+        return;
+      }
+      resultDiv.textContent = 'Translating...';
+      const translated = await translateText(text, target);
+      resultDiv.textContent = translated;
+    });
+  </script>
+</body>
+</html>
